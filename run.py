@@ -16,7 +16,7 @@ from geometrycrafter import (
     UNetSpatioTemporalConditionModelVid2vid
 )
 
-# --------------------- Tong Liu ADD ---------------------
+# Add for multi gpus inference
 def get_runtime_env():
     local_rank = int(os.environ.get("LOCAL_RANK", 0))
     world_size = int(os.environ.get("WORLD_SIZE", 1))
@@ -27,7 +27,6 @@ def get_runtime_env():
         torch.set_num_threads(1)
 
     return local_rank, world_size, device
-# --------------------- Tong Liu ADD ---------------------
 
 
 def main(
@@ -103,7 +102,7 @@ def main(
     # pipe.enable_xformers_memory_efficient_attention()
     pipe.enable_attention_slicing()
     
-    # ##################### Read Videos [ADD by Tong Liu, Begin] ##################### 
+    # Read videos
     done_name = [p.stem for p in Path(done_path).iterdir() if p.is_file()]
 
     # Default Config
@@ -134,13 +133,11 @@ def main(
         if Path(video_path).stem in done_name:
             print(f"Dropping {video_path}")
             continue
-        # ##################### Read Videos [ADD by Tong Liu, End] ##################### 
     
         video_base_name = os.path.basename(video_path).split('.')[0]
         vid = VideoReader(video_path, ctx=cpu(0))
         original_height, original_width = vid.get_batch([0]).shape[1:3]
 
-        # ##################### solve resolution [MOD by Tong Liu, Begin] ##################### 
         if height is None or width is None:
             if height is None:
                 if original_height < 64:
@@ -157,7 +154,6 @@ def main(
                     width = original_width - (original_width % 64)
                     if width == 0:
                         width = 64
-        # ##################### solve resolution [MOD by Tong Liu, End] ##################### 
 
         assert height % 64 == 0
         assert width % 64 == 0

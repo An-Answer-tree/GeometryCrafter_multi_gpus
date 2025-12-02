@@ -172,7 +172,6 @@ tmp*
 /workspace
 
 # running scripts
-/*.sh
 
 # pretrained
 /pretrained_models
